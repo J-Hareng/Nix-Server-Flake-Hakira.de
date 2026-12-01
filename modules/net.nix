@@ -25,6 +25,6 @@
 
     # Tailscale
     trustedInterfaces = [ "tailscale0" ];
-    allowedUDPPorts = [ config.services.tailscale.port 3478 ];
+    allowedudpports = [ config.services.tailscale.port 3478 ];
   };
 }

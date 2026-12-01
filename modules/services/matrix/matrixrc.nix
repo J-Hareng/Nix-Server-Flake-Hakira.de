@@ -36,6 +36,9 @@ in
       room.auto_create = false;
     };
   };
+  networking.firewall.allowedUDPPortRanges = [
+    { from = 50000; to = 51000; }
+  ];
 
   services.lk-jwt-service = {
     enable = true;
