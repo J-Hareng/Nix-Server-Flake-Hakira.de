@@ -6,7 +6,7 @@ let
 
   homeserver = {
     address = "http://127.0.0.1:6167";
-    domain = matrixDomain; # must match server_name
+    domain = matrixDomain;
   };
 in
 {
@@ -16,6 +16,7 @@ in
   sops.templates."mautrix-whatsapp.env" = {
     content = ''
       MAUTRIX_WHATSAPP_PICKLE_KEY=${config.sops.placeholder."mautrix/whatsapp_pickle_key"}
+      DOUBLE_PUPPET_AS_TOKEN=${config.sops.placeholder."mautrix/doublepuppet_as_token"}
     '';
     restartUnits = [ "mautrix-whatsapp.service" ];
   };
@@ -33,12 +34,16 @@ in
         self_sign = true;
         pickle_key = "$MAUTRIX_WHATSAPP_PICKLE_KEY";
       };
+
+      double_puppet.secrets."${matrixDomain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
+
       appservice = {
         address = "http://127.0.0.1:29318";
         hostname = "127.0.0.1";
         port = 29318;
         bot.username = "wabot";
       };
+
       backfill = {
         enabled = true;
         max_initial_messages = 200;
@@ -71,6 +76,7 @@ in
   sops.templates."mautrix-signal.env" = {
     content = ''
       MAUTRIX_SIGNAL_PICKLE_KEY=${config.sops.placeholder."mautrix/signal_pickle_key"}
+      DOUBLE_PUPPET_AS_TOKEN=${config.sops.placeholder."mautrix/doublepuppet_as_token"}
     '';
     restartUnits = [ "mautrix-signal.service" ];
   };
@@ -92,6 +98,8 @@ in
         enabled = true;
         max_initial_messages = 200;
       };
+      double_puppet.secrets."${matrixDomain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
+
       appservice = {
         address = "http://127.0.0.1:29328";
         hostname = "127.0.0.1";
@@ -118,7 +126,6 @@ in
     };
   };
 
-  # Keep the bridges from starting before the homeserver
   systemd.services.mautrix-whatsapp = {
     after = [ "continuwuity.service" ];
     wants = [ "continuwuity.service" ];

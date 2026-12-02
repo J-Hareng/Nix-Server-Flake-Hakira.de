@@ -32,6 +32,7 @@ in
         "::1"
         "127.0.0.1"
       ];
+
       max_request_size = 200000000;
       allow_public_room_directory_over_federation = true;
       allow_registration = false;

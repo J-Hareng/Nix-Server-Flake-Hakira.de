@@ -4,11 +4,12 @@
 }:
 
 let
-
   matrixDomain = "matrix.${config.domain}";
 
   livekitDomain = "livekit.call.${matrixDomain}";
   lkJwtServiceDomain = "lk-jwt.call.${matrixDomain}";
+  prs = 50000;
+  pre = 51000;
 in
 {
   sops.secrets."livekit/keys" = {
@@ -28,16 +29,17 @@ in
       port = 7880;
       bind_addresses = [ "127.0.0.1" ];
       rtc = {
-        port_range_start = 50000;
-        port_range_end = 51000;
+        port_range_start = prs;
+        port_range_end = pre;
         use_external_ip = true;
         node_ip = "136.243.51.143";
       };
       room.auto_create = false;
     };
   };
+
   networking.firewall.allowedUDPPortRanges = [
-    { from = 50000; to = 51000; }
+    { from = prs; to = pre; }
   ];
 
   services.lk-jwt-service = {
