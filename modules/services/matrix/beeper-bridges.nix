@@ -13,6 +13,8 @@ in
   ### WHATSAPP bridge
   services.mautrix-whatsapp.package = pkgs-unstable.mautrix-whatsapp.override { withGoolm = true; };
   sops.secrets."mautrix/whatsapp_pickle_key".sopsFile = ../../../secrets/matrix.yaml;
+  sops.secrets."mautrix/doublepuppet_as_token".sopsFile = ../../../secrets/matrix.yaml;
+
   sops.templates."mautrix-whatsapp.env" = {
     content = ''
       MAUTRIX_WHATSAPP_PICKLE_KEY=${config.sops.placeholder."mautrix/whatsapp_pickle_key"}
