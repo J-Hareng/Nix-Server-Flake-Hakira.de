@@ -72,7 +72,8 @@ in
     };
   };
   ### SIGNAL bridge
-  services.mautrix-signal.package = pkgs-unstable.mautrix-signal.override { withGoolm = true; };
+  services.mautrix-signal.package = pkgs-unstable.mautrix-signal;
+  # services.mautrix-signal.package = pkgs-unstable.mautrix-signal.override { withGoolm = true; };
   sops.secrets."mautrix/signal_pickle_key".sopsFile = ../../../secrets/matrix.yaml;
   sops.templates."mautrix-signal.env" = {
     content = ''
