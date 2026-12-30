@@ -3,6 +3,11 @@ let
   pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   adminMxid = "@hakira:${config.matrix-domain}";
 
+  useGoolm = pkg:
+    if pkgs.lib.functionArgs pkg.override ? withGoolm
+    then pkg.override { withGoolm = true; }
+    else pkg;
+
   homeserver = {
     address = "http://127.0.0.1:6167";
     domain = config.matrix-domain;
@@ -10,7 +15,7 @@ let
 in
 {
   ### WHATSAPP bridge
-  services.mautrix-whatsapp.package = pkgs-unstable.mautrix-whatsapp.override { withGoolm = true; };
+  services.mautrix-whatsapp.package = useGoolm pkgs-unstable.mautrix-whatsapp;
   sops.secrets."mautrix/whatsapp_pickle_key".sopsFile = ../../../secrets/matrix.yaml;
   sops.secrets."mautrix/doublepuppet_as_token".sopsFile = ../../../secrets/matrix.yaml;
 
@@ -72,8 +77,8 @@ in
     };
   };
   ### SIGNAL bridge
-  services.mautrix-signal.package = pkgs-unstable.mautrix-signal;
-  # services.mautrix-signal.package = pkgs-unstable.mautrix-signal.override { withGoolm = true; };
+  # services.mautrix-signal.package = pkgs-unstable.mautrix-signal;
+  services.mautrix-signal.package = useGoolm pkgs-unstable.mautrix-signal;
   sops.secrets."mautrix/signal_pickle_key".sopsFile = ../../../secrets/matrix.yaml;
   sops.templates."mautrix-signal.env" = {
     content = ''
