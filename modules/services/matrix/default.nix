@@ -95,15 +95,13 @@
       }
     '';
 
-    "s.${config.matrix-domain}".extraConfig = ''
-      reverse_proxy 127.0.0.1:6167
-    '';
 
-    "sable.${config.matrix-domain}".extraConfig = ''
+    "sable.${config.domain}".extraConfig = ''
       forward_auth 127.0.0.1:3001 {
         uri /api/auth/caddy
         copy_headers Remote-User Remote-Email Remote-Name Remote-Groups
       }
+
         root * ${pkgs.runCommand "sable-web" { } ''
           mkdir -p $out
           tar -xzf ${pkgs.fetchurl {
