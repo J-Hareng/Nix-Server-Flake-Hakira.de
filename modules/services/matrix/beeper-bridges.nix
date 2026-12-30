@@ -1,12 +1,11 @@
 { config, inputs, pkgs, ... }:
 let
   pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-  matrixDomain = "matrix.${config.domain}";
-  adminMxid = "@hakira:${matrixDomain}";
+  adminMxid = "@hakira:${config.matrix-domain}";
 
   homeserver = {
     address = "http://127.0.0.1:6167";
-    domain = matrixDomain;
+    domain = config.matrix-domain;
   };
 in
 {
@@ -37,7 +36,7 @@ in
         pickle_key = "$MAUTRIX_WHATSAPP_PICKLE_KEY";
       };
 
-      double_puppet.secrets."${matrixDomain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
+      double_puppet.secrets."${config.matrix-domain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
 
       appservice = {
         address = "http://127.0.0.1:29318";
@@ -66,7 +65,7 @@ in
 
         permissions = {
           "*" = "relay";
-          "${matrixDomain}" = "user";
+          "${config.matrix-domain}" = "user";
           "${adminMxid}" = "admin";
         };
       };
@@ -100,7 +99,7 @@ in
         enabled = true;
         max_initial_messages = 200;
       };
-      double_puppet.secrets."${matrixDomain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
+      double_puppet.secrets."${config.matrix-domain}" = "as_token:$DOUBLE_PUPPET_AS_TOKEN";
 
       appservice = {
         address = "http://127.0.0.1:29328";
@@ -121,7 +120,7 @@ in
 
         permissions = {
           "*" = "relay";
-          "${matrixDomain}" = "user";
+          "${config.matrix-domain}" = "user";
           "${adminMxid}" = "admin";
         };
       };

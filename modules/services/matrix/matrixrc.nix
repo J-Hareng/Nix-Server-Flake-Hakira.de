@@ -4,10 +4,8 @@
 }:
 
 let
-  matrixDomain = "matrix.${config.domain}";
-
-  livekitDomain = "livekit.call.${matrixDomain}";
-  lkJwtServiceDomain = "lk-jwt.call.${matrixDomain}";
+  livekitDomain = "livekit.call.${config.matrix-domain}";
+  lkJwtServiceDomain = "lk-jwt.call.${config.matrix-domain}";
   prs = 50000;
   pre = 51000;
 in
@@ -50,7 +48,7 @@ in
   };
 
   systemd.services.lk-jwt-service.environment.LIVEKIT_FULL_ACCESS_HOMESERVERS =
-    "${matrixDomain}";
+    "${config.matrix-domain}";
 
   systemd.services = {
     livekit.serviceConfig.Restart = lib.mkForce "always";

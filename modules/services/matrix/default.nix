@@ -3,9 +3,6 @@
 , lib
 , ...
 }:
-let
-  matrixDomain = "matrix.${config.domain}";
-in
 {
 
   imports = [
@@ -26,7 +23,7 @@ in
     package = pkgs.matrix-continuwuity;
 
     settings.global = {
-      server_name = "${matrixDomain}";
+      server_name = "${config.matrix-domain}";
       port = [ 6167 ];
       address = [
         "::1"
@@ -63,7 +60,7 @@ in
       matrix_rtc.foci = [
         {
           type = "livekit";
-          livekit_service_url = "https://lk-jwt.call.${matrixDomain}";
+          livekit_service_url = "https://lk-jwt.call.${config.matrix-domain}";
         }
       ];
     };
@@ -71,7 +68,7 @@ in
 
   # Reverse proxy
   services.caddy.virtualHosts = {
-    "${matrixDomain}".extraConfig = ''
+    "${config.matrix-domain}".extraConfig = ''
       request_body {
         max_size 768MB
       }
@@ -80,12 +77,12 @@ in
         header Content-Type application/json
         header Access-Control-Allow-Origin *
         header Cache-Control "public, max-age=86400"
-        respond `{"m.server":{"base_url":"https://${matrixDomain}"},"org.matrix.msc4048.base_url":"https://${matrixDomain}"}`
+        respond `{"m.server":{"base_url":"https://${config.matrix-domain}"},"org.matrix.msc4048.base_url":"https://${config.matrix-domain}"}`
       }
 
       handle /.well-known/matrix/server {
         header Content-Type application/json
-        respond `{"m.server":"${matrixDomain}:443"}`
+        respond `{"m.server":"${config.matrix-domain}:443"}`
       }
 
       handle {
@@ -98,11 +95,11 @@ in
       }
     '';
 
-    "s.${matrixDomain}".extraConfig = ''
+    "s.${config.matrix-domain}".extraConfig = ''
       reverse_proxy 127.0.0.1:6167
     '';
 
-    "sable.${matrixDomain}".extraConfig = ''
+    "sable.${config.matrix-domain}".extraConfig = ''
       forward_auth 127.0.0.1:3001 {
         uri /api/auth/caddy
         copy_headers Remote-User Remote-Email Remote-Name Remote-Groups
